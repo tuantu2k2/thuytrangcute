@@ -220,10 +220,19 @@
 
     /* ===== CERTIFICATE ===== */
     #screen-cert {
-      display: none; position: fixed; inset: 0; z-index: 400;
-      background: #05050f; overflow-y: auto; padding: 28px 20px 48px;
-      flex-direction: column; align-items: center; gap: 20px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: #05050f;
+      overflow-y: scroll;          /* ← đổi từ auto sang scroll */
+      -webkit-overflow-scrolling: touch;  /* ← thêm dòng này cho iOS */
+      padding: 28px 20px 48px;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
     }
+
     .cert-wrap {
       width: 100%; max-width: 420px;
       background: linear-gradient(160deg,#0d0d2b,#1a0a2e,#0a1428);
