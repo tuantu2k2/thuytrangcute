@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kiểm Tra IQ</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ===== SCREEN 0: PASSWORD ===== */
+    #screen-password {
+      width: 100%; max-width: 420px; padding: 36px 24px;
+      display: flex; flex-direction: column; align-items: center; gap: 24px;
+      text-align: center;
+    }
+    .lock-icon { font-size: 64px; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+    .pw-title { color: white; font-size: 26px; font-weight: 800; line-height: 1.4; }
+    .pw-title span { background: linear-gradient(90deg,#ff6fd8,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .pw-sub { color: #8080a0; font-size: 14px; line-height: 1.6; }
+
+    .pw-input-wrap { width: 100%; position: relative; }
+    .pw-input {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 16px 52px 16px 20px;
+      outline: none;
+      letter-spacing: 3px;
+      transition: border-color 0.25s;
+      text-align: center;
+    }
+    .pw-input::placeholder { letter-spacing: 1px; color: #5050a0; font-weight: 400; font-size: 15px; }
+    .pw-input:focus { border-color: #a78bfa; }
+    .pw-input.error { border-color: #f87171; animation: shake 0.4s ease; }
+    .pw-input.success { border-color: #34d399; }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60%  { transform: translateX(-8px); }
+      40%,80%  { transform: translateX(8px); }
+    }
+
+    .toggle-pw {
+      position: absolute; right: 16px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      font-size: 20px; opacity: 0.5; transition: opacity 0.2s;
+    }
+    .toggle-pw:hover { opacity: 1; }
+
+    .pw-error-msg {
+      color: #f87171; font-size: 13px; margin-top: -12px;
+      opacity: 0; transition: opacity 0.3s;
+      display: flex; align-items: center; gap: 6px; justify-content: center;
+    }
+    .pw-error-msg.show { opacity: 1; }
+
+    .pw-btn {
+      width: 100%;
+      background: linear-gradient(90deg, #ff6fd8, #a78bfa);
+      color: white; border: none; border-radius: 50px;
+      padding: 16px; font-size: 18px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(255,111,216,0.35);
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .pw-btn:active { transform: scale(0.96); }
+
+    .pw-hint {
+      color: #9292cf; font-size: 12px;
+    }
+
+    /* ===== QUIZ ===== */
+    #screen-quiz {
+      display: none; width: 100%; max-width: 480px; padding: 24px 20px;
+      flex-direction: column; align-items: center; gap: 28px;
+    }
+    .badge {
+      background: linear-gradient(90deg, #ff6fd8, #3813c2);
+      color: white; font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 6px 18px; border-radius: 20px;
+    }
+    .title { color: white; font-size: 28px; font-weight: 800; text-align: center; line-height: 1.3; }
+    .title span { background: linear-gradient(90deg,#ff6fd8,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .subtitle { color: #a0a0c0; font-size: 14px; text-align: center; }
+    .question-card {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px; padding: 28px 22px; width: 100%; backdrop-filter: blur(12px);
+    }
+    .q-number { font-size: 12px; color: #a78bfa; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px; }
+    .q-text { color: white; font-size: 20px; font-weight: 700; line-height: 1.4; margin-bottom: 24px; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 14px; color: white; font-size: 17px; font-weight: 600;
+      padding: 16px 20px; cursor: pointer; text-align: left;
+      transition: all 0.25s; display: flex; align-items: center; gap: 14px;
+    }
+    .option-btn:active { transform: scale(0.97); }
+    .option-btn:hover { background: rgba(167,139,250,0.18); border-color: #a78bfa; }
+    .opt-label {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(167,139,250,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: #a78bfa; flex-shrink: 0;
+    }
+
+    /* ===== WRONG ===== */
+    #screen-wrong {
+      display: none; width: 100%; max-width: 480px; padding: 36px 24px;
+      flex-direction: column; align-items: center; gap: 20px; text-align: center;
+    }
+    .wrong-emoji { font-size: 64px; animation: bounce 0.6s ease infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+    .wrong-title { color: white; font-size: 26px; font-weight: 800; line-height: 1.5; }
+    .wrong-title .highlight { color: #ff6fd8; }
+    .wrong-sub { color: #c0c0d8; font-size: 15px; line-height: 1.7; }
+    .continue-btn {
+      margin-top: 10px; background: linear-gradient(90deg,#ff6fd8,#a78bfa);
+      color: white; border: none; border-radius: 50px; padding: 16px 40px;
+      font-size: 17px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255,111,216,0.4); transition: transform 0.2s;
+    }
+    .continue-btn:active { transform: scale(0.95); }
+
+    /* ===== RESULT ===== */
+    #screen-result {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      flex-direction: column; align-items: center;
+      overflow-y: auto; overflow-x: hidden;
+      padding: 36px 20px 48px; gap: 18px; text-align: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    }
+    .confetti-wrap { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 201; }
+    .confetti-piece { position: absolute; border-radius: 2px; opacity: 0; animation: fall linear forwards; }
+    @keyframes fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+    .orb { position: fixed; border-radius: 50%; filter: blur(70px); opacity: 0.18; pointer-events: none; z-index: 0; animation: float 6s ease-in-out infinite alternate; }
+    .orb1 { width: 260px; height: 260px; background: #ff6fd8; top: -80px; left: -80px; }
+    .orb2 { width: 200px; height: 200px; background: #a78bfa; bottom: -60px; right: -60px; animation-delay: 2s; }
+    .orb3 { width: 160px; height: 160px; background: #67e8f9; top: 45%; left: 55%; animation-delay: 1s; }
+    @keyframes float { from { transform: scale(1); } to { transform: scale(1.15) translateY(-20px); } }
+    .result-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; max-width: 480px; }
+    .iq-label { color: #a78bfa; font-size: 14px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+    .iq-number {
+      font-size: 110px; font-weight: 900;
+      background: linear-gradient(90deg,#ff6fd8,#a78bfa,#67e8f9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1; filter: drop-shadow(0 0 40px rgba(167,139,250,0.7));
+      animation: numPop 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes numPop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .iq-genius { color: white; font-size: 38px; font-weight: 900; animation: slideUp 0.5s 0.3s ease both; }
+    .stars-row { font-size: 28px; letter-spacing: 8px; animation: slideUp 0.5s 0.5s ease both; }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .shimmer {
+      background: linear-gradient(90deg,#ff6fd8,#fbbf24,#34d399,#67e8f9,#a78bfa,#ff6fd8);
+      background-size: 200%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 0%; } 100% { background-position: 200%; } }
+    .iq-desc { color: #d0d0e8; font-size: 16px; line-height: 1.8; animation: slideUp 0.5s 0.7s ease both; }
+    .iq-desc strong { color: #ff6fd8; font-weight: 700; }
+    .percentile-badge {
+      background: linear-gradient(135deg,rgba(255,111,216,0.15),rgba(167,139,250,0.15));
+      border: 1px solid rgba(167,139,250,0.4); border-radius: 16px; padding: 14px 24px;
+      animation: slideUp 0.5s 0.9s ease both;
+    }
+    .percentile-badge p { color: #e0e0ff; font-size: 15px; line-height: 1.6; }
+    .percentile-badge .pct-num { color: #fbbf24; font-size: 28px; font-weight: 900; display: block; margin-bottom: 4px; }
+    .action-btn {
+      color: white; border: none; border-radius: 50px; padding: 16px 32px;
+      font-size: 17px; font-weight: 700; cursor: pointer; width: 100%;
+      transition: transform 0.2s;
+    }
+    .action-btn:active { transform: scale(0.96); }
+    .btn-iq   { background: linear-gradient(90deg,#ff6fd8,#a78bfa); box-shadow: 0 8px 24px rgba(255,111,216,0.35); animation: slideUp 0.5s 1.05s ease both; }
+    .btn-cert { background: linear-gradient(90deg,#1a1a3e,#2d1b69); border: 1px solid rgba(167,139,250,0.5); box-shadow: 0 8px 24px rgba(100,60,200,0.3); animation: slideUp 0.5s 1.2s ease both; }
+
+    /* ===== IQ LIST ===== */
+    #screen-iq-list {
+      display: none; position: fixed; inset: 0; z-index: 300;
+      background: linear-gradient(135deg,#0a0a1a,#1a1040,#0d0d24);
+      overflow-y: auto; padding: 32px 20px 48px;
+    }
+    .list-header { text-align: center; margin-bottom: 28px; }
+    .list-header h2 { color: white; font-size: 22px; font-weight: 800; }
+    .list-header p { color: #a0a0c0; font-size: 14px; margin-top: 6px; }
+    .iq-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px; padding: 16px; display: flex; align-items: center;
+      gap: 16px; margin-bottom: 14px;
+    }
+    .iq-card-avatar { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid; background: #1a1a2e; }
+    .iq-card-info { flex: 1; text-align: left; }
+    .iq-card-name { color: white; font-size: 17px; font-weight: 800; }
+    .iq-card-role { color: #a0a0c0; font-size: 13px; margin-top: 2px; }
+    .iq-card-iq { color: #fbbf24; font-size: 22px; font-weight: 900; flex-shrink: 0; text-align: right; }
+    .iq-card-iq span { display: block; color: #a0a0c0; font-size: 11px; font-weight: 400; }
+    .iq-card.you { background: linear-gradient(135deg,rgba(255,111,216,0.18),rgba(167,139,250,0.15)); border-color: #ff6fd8; }
+    .iq-card.you .iq-card-name { color: #ff6fd8; }
+    .back-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+      color: white; border-radius: 50px; padding: 14px 32px; font-size: 16px;
+      font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px; transition: transform 0.2s;
+    }
+    .back-btn:active { transform: scale(0.97); }
+
+    /* ===== CERTIFICATE ===== */
+    #screen-cert {
+      display: none; position: fixed; inset: 0; z-index: 400;
+      background: #05050f; overflow-y: auto; padding: 28px 20px 48px;
+      flex-direction: column; align-items: center; gap: 20px;
+    }
+    .cert-wrap {
+      width: 100%; max-width: 420px;
+      background: linear-gradient(160deg,#0d0d2b,#1a0a2e,#0a1428);
+      border: 1px solid rgba(167,139,250,0.35); border-radius: 24px;
+      padding: 32px 24px 28px; position: relative; overflow: hidden;
+      box-shadow: 0 0 60px rgba(167,139,250,0.15), inset 0 0 40px rgba(0,0,0,0.4);
+    }
+    .cert-wrap::before, .cert-wrap::after {
+      content: ''; position: absolute; width: 60px; height: 60px;
+      border-color: rgba(167,139,250,0.5); border-style: solid;
+    }
+    .cert-wrap::before { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-radius: 6px 0 0 0; }
+    .cert-wrap::after  { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-radius: 0 0 6px 0; }
+    .org-logo { text-align: center; margin-bottom: 6px; }
+    .org-logo .logo-icon { font-size: 42px; display: block; margin-bottom: 6px; }
+    .org-name { color: #a78bfa; font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+    .cert-divider { width: 100%; height: 1px; background: linear-gradient(90deg,transparent,rgba(167,139,250,0.5),transparent); margin: 14px 0; }
+    .cert-title { text-align: center; color: white; font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; margin-bottom: 10px; }
+    .cert-hereby { text-align: center; color: #c0c0d8; font-size: 14px; line-height: 1.6; margin-bottom: 8px; }
+    .cert-name {
+      text-align: center; font-size: 36px; font-weight: 900;
+      background: linear-gradient(90deg,#ff6fd8,#fbbf24,#a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 6px; line-height: 1.2;
+    }
+    .cert-iq-row { display: flex; align-items: center; justify-content: center; margin: 16px 0; }
+    .cert-iq-box {
+      background: linear-gradient(135deg,rgba(255,111,216,0.15),rgba(167,139,250,0.2));
+      border: 1px solid rgba(167,139,250,0.4); border-radius: 16px; padding: 14px 28px; text-align: center;
+    }
+    .cert-iq-box .iq-val {
+      font-size: 64px; font-weight: 900;
+      background: linear-gradient(90deg,#ff6fd8,#a78bfa,#67e8f9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1;
+    }
+    .cert-iq-box .iq-lbl { color: #a78bfa; font-size: 12px; font-weight: 700; letter-spacing: 2px; margin-top: 2px; }
+    .cert-percentile { text-align: center; color: #fbbf24; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .cert-desc { text-align: center; color: #9090b0; font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
+    .cert-timestamp {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 10px 16px; text-align: center; margin-bottom: 16px;
+    }
+    .cert-timestamp .ts-label { color: #6060a0; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+    .cert-timestamp .ts-value { color: #c0c0e0; font-size: 14px; font-weight: 600; }
+    .cert-seal { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
+    .seal-line { flex: 1; height: 1px; background: linear-gradient(90deg,transparent,rgba(167,139,250,0.4)); }
+    .seal-line.r { background: linear-gradient(90deg,rgba(167,139,250,0.4),transparent); }
+    .cert-sign { text-align: center; margin-top: 14px; }
+    .cert-sign .sign-name { color: #a78bfa; font-size: 14px; font-weight: 700; }
+    .cert-sign .sign-role { color: #6060a0; font-size: 12px; margin-top: 2px; }
+    .cert-back-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+      color: white; border-radius: 50px; padding: 14px 32px; font-size: 16px;
+      font-weight: 600; cursor: pointer; width: 100%; max-width: 420px; transition: transform 0.2s;
+    }
+    .cert-back-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+
+<!-- SCREEN 0: PASSWORD -->
+<div id="screen-password">
+  <div class="lock-icon">🔐</div>
+  <div class="pw-title">Nhập mật khẩu để<br/><span>tiến hành kiểm tra IQ</span></div>
+  <div class="pw-sub">Trang này được bảo mật riêng tư<br/>chỉ dành cho một người đặc biệt 💜</div>
+
+  <div style="width:100%;display:flex;flex-direction:column;gap:10px;">
+    <div class="pw-input-wrap">
+      <input class="pw-input" id="pw-input" type="password" placeholder="Nhập mật khẩu..."
+        onkeydown="if(event.key==='Enter') checkPassword()" autocomplete="off"/>
+      <button class="toggle-pw" onclick="togglePw()">👁️</button>
+    </div>
+    <div class="pw-error-msg" id="pw-error">🚫 Sai mật khẩu rồi, thử lại nhé!</div>
+    <button class="pw-btn" onclick="checkPassword()">🚀 Bắt đầu kiểm tra IQ</button>
+  </div>
+
+  <div class="pw-hint">🔒 Mật khẩu do người gửi cung cấp</div>
+</div>
+
+<!-- SCREEN 1: QUIZ -->
+<div id="screen-quiz">
+  <div class="badge">🧠 IQ Test</div>
+  <div><div class="title">Kiểm Tra <span>Chỉ Số IQ</span><br/>Của Em</div></div>
+  <div class="subtitle">Chỉ 1 câu hỏi — kết quả cực chuẩn ✨</div>
+  <div class="question-card">
+    <div class="q-number">CÂU HỎI 01 / 01</div>
+    <div class="q-text">Em tên là Thùy Trang đúng không?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(true)">
+        <div class="opt-label">A</div> Có, đúng rồi ạ 😊
+      </button>
+      <button class="option-btn" onclick="answer(false)">
+        <div class="opt-label">B</div> Không phải đâu 🤔
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: WRONG -->
+<div id="screen-wrong">
+  <div class="wrong-emoji">🕵️</div>
+  <div class="wrong-title">Không,<br/>chắc chắn em là <span class="highlight">Trang</span> rồi!</div>
+  <div class="wrong-sub">Vì anh chỉ gửi link này<br/>cho <strong style="color:#ff6fd8">mình em thôi</strong> mà 😏</div>
+  <button class="continue-btn" onclick="showResult()">Xem kết quả IQ ✨</button>
+</div>
+
+<!-- SCREEN 3: RESULT -->
+<div id="screen-result">
+  <div class="confetti-wrap" id="confetti"></div>
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  <div class="result-inner">
+    <div class="iq-label">🧠 Kết Quả Chính Thức</div>
+    <div class="iq-number">160</div>
+    <div class="iq-genius">✨ <span class="shimmer">THIÊN TÀI</span> ✨</div>
+    <div class="stars-row">⭐⭐⭐⭐⭐</div>
+    <div class="iq-desc">Chúc mừng <strong>Thùy Trang</strong>! 🎉<br/>Não của em thuộc hàng hiếm nhất hành tinh 🌍</div>
+    <div class="percentile-badge">
+      <span class="pct-num">Top 0,009%</span>
+      <p>Chỉ số thông minh của em thuộc<br/><strong style="color:#a78bfa">0,009% dân số thế giới</strong> 🌟</p>
+    </div>
+    <button class="action-btn btn-iq" onclick="showIQList()">🔍 Xem những người có cùng IQ 160</button>
+    <button class="action-btn btn-cert" onclick="showCert()">📜 Xem giấy chứng nhận</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: IQ LIST -->
+<div id="screen-iq-list">
+  <div class="list-header">
+    <h2>🏆 Câu lạc bộ IQ 160</h2>
+    <p>Những bộ não huyền thoại cùng chỉ số với em</p>
+  </div>
+  <div class="iq-card you">
+    <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#ff6fd8,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">🌟</div>
+    <div class="iq-card-info"><div class="iq-card-name">Thùy Trang 👑</div><div class="iq-card-role">Thiên tài • Học sinh lớp 10 😏</div></div>
+    <div class="iq-card-iq">160<span>IQ</span></div>
+  </div>
+  <div class="iq-card">
+    <img class="iq-card-avatar" style="border-color:#ff6fd8;"
+      src="https://i.pinimg.com/736x/0a/a2/58/0aa258559ad765abd2142f290b3dfc15.jpg" alt="Haibara"/>
+    <div class="iq-card-info"><div class="iq-card-name">Haibara Ai 灰原哀</div><div class="iq-card-role">Thiên tài hoá học • Tổ chức Áo Đen</div></div>
+    <div class="iq-card-iq">160<span>IQ</span></div>
+  </div>
+  <div class="iq-card">
+    <img class="iq-card-avatar" style="border-color:#67e8f9;"
+      src="https://i.pinimg.com/1200x/2f/45/9e/2f459e8bc30eb61e965d88dfc130f6e8.jpg" alt="Conan"/>
+    <div class="iq-card-info"><div class="iq-card-name">Conan Edogawa</div><div class="iq-card-role">Thám tử • Shinichi Kudo thu nhỏ</div></div>
+    <div class="iq-card-iq">160<span>IQ</span></div>
+  </div>
+  <div class="iq-card">
+    <img class="iq-card-avatar" style="border-color:#fbbf24;"
+      src="https://i.pinimg.com/736x/7d/47/e5/7d47e578f740fa9b9c25a5069634af09.jpg" alt="Einstein"/>
+    <div class="iq-card-info"><div class="iq-card-name">Albert Einstein</div><div class="iq-card-role">Nhà vật lý • Thuyết tương đối (ước tính)</div></div>
+    <div class="iq-card-iq">160<span>IQ</span></div>
+  </div>
+  <div class="iq-card">
+    <img class="iq-card-avatar" style="border-color:#34d399;"
+      src="https://i.pinimg.com/736x/81/c5/c5/81c5c510d80850aa46d73a9b24583c31.jpg" alt="Hawking"/>
+    <div class="iq-card-info"><div class="iq-card-name">Stephen Hawking</div><div class="iq-card-role">Nhà vật lý lý thuyết • Lỗ đen (ước tính)</div></div>
+    <div class="iq-card-iq">160<span>IQ</span></div>
+  </div>
+  <div class="iq-card">
+    <img class="iq-card-avatar" style="border-color:#c084fc;"
+      src="https://i.pinimg.com/736x/c5/a0/a2/c5a0a21c3a4748892d1d0a550ef27b61.jpg" alt="L"/>
+    <div class="iq-card-info"><div class="iq-card-name">L Lawliet</div><div class="iq-card-role">Thám tử số 1 thế giới • Anime Death Note 🎌</div></div>
+    <div class="iq-card-iq">160<span>IQ</span></div>
+  </div>
+  <button class="back-btn" onclick="backToResult()">← Quay lại kết quả</button>
+</div>
+
+<!-- SCREEN 5: CERTIFICATE -->
+<div id="screen-cert">
+  <div class="cert-wrap">
+    <div class="org-logo">
+      <span class="logo-icon">🖤</span>
+      <div class="org-name">The Black Organization</div>
+      <div style="color:#6060a0;font-size:11px;margin-top:2px;letter-spacing:1px;">TỔ CHỨC ÁO ĐEN • BÍ MẬT TỐI CAO</div>
+    </div>
+    <div class="cert-divider"></div>
+    <div class="cert-title">Giấy Chứng Nhận Chính Thức</div>
+    <div class="cert-hereby">Tổ chức trân trọng xác nhận rằng</div>
+    <div class="cert-name">Thùy Trang</div>
+    <div class="cert-hereby" style="margin-top:4px;">sở hữu chỉ số trí tuệ</div>
+    <div class="cert-iq-row">
+      <div class="cert-iq-box">
+        <div class="iq-val">160</div>
+        <div class="iq-lbl">CHỈ SỐ IQ</div>
+      </div>
+    </div>
+    <div class="cert-percentile">🏆 Top 0,009% thế giới</div>
+    <div class="cert-desc">
+      Được xếp hạng <strong style="color:#a78bfa">THIÊN TÀI CẤP ĐỘ TỐI CAO</strong><br/>
+      Ngang hàng Haibara Ai — nhà khoa học xuất sắc<br/>nhất trong lịch sử Tổ chức
+    </div>
+    <div class="cert-timestamp">
+      <div class="ts-label">📅 Ngày & Giờ xác nhận (GMT+7)</div>
+      <div class="ts-value" id="cert-time">--</div>
+    </div>
+    <div class="cert-seal">
+      <div class="seal-line"></div>
+      <div style="font-size:28px;">🔏</div>
+      <div class="seal-line r"></div>
+    </div>
+    <div class="cert-sign">
+      <div class="cert-divider" style="margin-top:14px;"></div>
+      <div class="sign-name">Gin • Vodka • Vermouth</div>
+      <div class="sign-role">Đại diện Tổ chức Áo Đen ký xác nhận</div>
+    </div>
+  </div>
+  <button class="cert-back-btn" onclick="backFromCert()">← Quay lại kết quả</button>
+</div>
+
+<script>
+  const CORRECT_PASSWORD = "thuytrangcute";
+  let pwVisible = false;
+
+  function togglePw() {
+    const inp = document.getElementById('pw-input');
+    pwVisible = !pwVisible;
+    inp.type = pwVisible ? 'text' : 'password';
+  }
+
+  function checkPassword() {
+    const inp = document.getElementById('pw-input');
+    const errMsg = document.getElementById('pw-error');
+    const val = inp.value.trim();
+
+    if (val === CORRECT_PASSWORD) {
+      inp.classList.remove('error');
+      inp.classList.add('success');
+      errMsg.classList.remove('show');
+      setTimeout(() => {
+        document.getElementById('screen-password').style.display = 'none';
+        document.getElementById('screen-quiz').style.display = 'flex';
+      }, 400);
+    } else {
+      inp.classList.add('error');
+      inp.classList.remove('success');
+      errMsg.classList.add('show');
+      setTimeout(() => inp.classList.remove('error'), 500);
+    }
+  }
+
+  function answer(isCorrect) {
+    document.getElementById('screen-quiz').style.display = 'none';
+    if (isCorrect) showResult();
+    else document.getElementById('screen-wrong').style.display = 'flex';
+  }
+
+  function showResult() {
+    document.getElementById('screen-wrong').style.display = 'none';
+    const sr = document.getElementById('screen-result');
+    sr.style.display = 'flex';
+    launchConfetti();
+  }
+
+  function showIQList() {
+    document.getElementById('screen-iq-list').style.display = 'block';
+    window.scrollTo(0,0);
+  }
+  function backToResult() { document.getElementById('screen-iq-list').style.display = 'none'; }
+
+  function showCert() {
+    const now = new Date();
+    const vnTime = now.toLocaleString('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    });
+    document.getElementById('cert-time').textContent = vnTime;
+    document.getElementById('screen-cert').style.display = 'flex';
+    window.scrollTo(0,0);
+  }
+  function backFromCert() { document.getElementById('screen-cert').style.display = 'none'; }
+
+  function launchConfetti() {
+    const colors = ['#ff6fd8','#a78bfa','#67e8f9','#fbbf24','#34d399','#f87171','#fb923c'];
+    const container = document.getElementById('confetti');
+    spawnConfetti(container, colors, 70, 0);
+    setTimeout(() => spawnConfetti(container, colors, 50, 0), 1800);
+    setTimeout(() => spawnConfetti(container, colors, 40, 0), 3500);
+  }
+
+  function spawnConfetti(container, colors, count, delayOffset) {
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      const size = 7 + Math.random() * 11;
+      el.style.width = size + 'px'; el.style.height = size + 'px';
+      el.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+      el.style.animationDelay = (delayOffset + Math.random() * 1.8) + 's';
+      container.appendChild(el);
+    }
+  }
+</script>
+</body>
+</html>
